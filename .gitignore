@@ -1,0 +1,54 @@
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django
+db.sqlite3
+*.log
+media/
+
+# Environment Variables
+.env
+.env.local
+.env.*
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Static Files
+staticfiles/
+
+# Distribution / Packaging
+build/
+dist/
+*.egg-info/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Mypy
+.mypy_cache/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Node.js (if Next.js frontend exists in same repo)
+node_modules/
+.next/
+out/
+
+# Temporary files
+*.tmp
+*.swp
