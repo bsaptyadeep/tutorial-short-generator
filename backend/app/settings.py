@@ -10,10 +10,21 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load .env from backend/ when present (OPENAI_API_KEY, etc.)
+_env_file = BASE_DIR / ".env"
+if _env_file.exists():
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(_env_file)
+    except ImportError:
+        pass
 
 
 # Quick-start development settings - unsuitable for production
@@ -25,7 +36,11 @@ SECRET_KEY = 'django-insecure-^5py#k1%x)5ekz4_1rrr#5%4vdsf1^z4a$qg4vn8xkiq7qlcwa
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    '[::1]',
+]
 
 
 # Application definition
@@ -37,10 +52,14 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'corsheaders',
+    'video_generator',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -110,8 +129,104 @@ USE_I18N = True
 
 USE_TZ = True
 
+# REST APIs: do not redirect POST to add a trailing slash (loses request body)
+APPEND_SLASH = False
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Django REST Framework
+REST_FRAMEWORK = {
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+    ],
+    'DEFAULT_PARSER_CLASSES': [
+        'rest_framework.parsers.JSONParser',
+    ],
+}
+
+# CORS (Next.js dev — browser calls Django directly when not using the Next proxy)
+_DEV_CORS_ORIGINS = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://localhost:3001',
+    'http://127.0.0.1:3001',
+    'http://[::1]:3000',
+    'http://[::1]:3001',
+]
+
+if DEBUG:
+    CORS_ALLOW_ALL_ORIGINS = True
+else:
+    CORS_ALLOWED_ORIGINS = _DEV_CORS_ORIGINS
+
+CORS_ALLOW_CREDENTIALS = False
+CORS_ALLOW_HEADERS = [
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'origin',
+    'user-agent',
+    'x-requested-with',
+]
+CORS_ALLOW_METHODS = [
+    'DELETE',
+    'GET',
+    'OPTIONS',
+    'PATCH',
+    'POST',
+    'PUT',
+]
+
+# Django 4+ CSRF checks Origin on unsafe methods when using sessions
+CSRF_TRUSTED_ORIGINS = _DEV_CORS_ORIGINS
+
+# Optional comma-separated extra origins: CORS_EXTRA_ORIGINS=http://192.168.1.5:3000
+_extra = os.environ.get('CORS_EXTRA_ORIGINS', '')
+if _extra and not DEBUG:
+    CORS_ALLOWED_ORIGINS = list(CORS_ALLOWED_ORIGINS) + [
+        o.strip() for o in _extra.split(',') if o.strip()
+    ]
+
+# OpenAI storyboard generation
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+OPENAI_TTS_MODEL = os.environ.get("OPENAI_TTS_MODEL", "tts-1")
+OPENAI_TTS_VOICE = os.environ.get("OPENAI_TTS_VOICE", "onyx")
+ENABLE_NARRATION_AUDIO = os.environ.get("ENABLE_NARRATION_AUDIO", "true").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+# "openai" (default) or "mock" for offline development
+STORYBOARD_PROVIDER = os.environ.get("STORYBOARD_PROVIDER", "openai")
+
+# Media & render jobs (filesystem — no DB)
+MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = "/media/"
+NARRATION_CACHE_ROOT = MEDIA_ROOT / "narration"
+RENDER_JOBS_ROOT = MEDIA_ROOT / "jobs"
+RENDER_PROGRESS_POLL_SECONDS = float(os.environ.get("RENDER_PROGRESS_POLL_SECONDS", "1.0"))
+
+# Public URL for download links returned in JSON
+API_PUBLIC_URL = os.environ.get("API_PUBLIC_URL", "http://127.0.0.1:8000")
+
+# Remotion renderer (Node.js in frontend/)
+_REPO_ROOT = BASE_DIR.parent
+REMOTION_FRONTEND_ROOT = os.environ.get(
+    "REMOTION_FRONTEND_ROOT",
+    str(_REPO_ROOT / "frontend"),
+)
+NODE_BINARY = os.environ.get("NODE_BINARY", "node")
+
+# Celery (optional — leave CELERY_BROKER_URL empty to use background threads)
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "")
+CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TASK_TIME_LIMIT = int(os.environ.get("CELERY_TASK_TIME_LIMIT", "1800"))
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"

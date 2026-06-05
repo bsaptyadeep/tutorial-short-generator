@@ -6,14 +6,25 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "remotion:studio": "remotion studio",
+    "render:job": "node scripts/render-job.mjs"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@remotion/bundler": "^4.0.469",
+    "@remotion/player": "^4.0.469",
+    "@remotion/renderer": "^4.0.469",
+    "clsx": "^2.1.1",
     "next": "16.2.6",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "remotion": "^4.0.469",
+    "shiki": "^4.1.0",
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
+    "@remotion/cli": "^4.0.469",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
