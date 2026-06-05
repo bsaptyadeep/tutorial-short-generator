@@ -31,28 +31,25 @@ export function EditorPanel({
   return (
     <section
       className={cn(
-        "flex min-h-0 flex-col gap-5 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 shadow-xl shadow-black/20 sm:p-5",
+        "flex min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-800/60 bg-zinc-900/30",
         className,
       )}
-      aria-label="Code and settings"
+      aria-label="Code editor"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-white">Your code</h2>
-          <p className="mt-0.5 text-sm text-zinc-500">
-            Paste or edit the snippet you want explained.
-          </p>
-        </div>
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-zinc-800/50 px-4 py-3 sm:px-5">
+        <h2 className="text-sm font-medium text-zinc-300">Source</h2>
+        <EditorToolbar
+          language={language}
+          theme={theme}
+          onLanguageChange={onLanguageChange}
+          onThemeChange={onThemeChange}
+          className="!flex !flex-wrap gap-2 sm:flex-row"
+        />
       </div>
 
-      <EditorToolbar
-        language={language}
-        theme={theme}
-        onLanguageChange={onLanguageChange}
-        onThemeChange={onThemeChange}
-      />
-
-      <VideoTitleInput value={title} onChange={onTitleChange} />
+      <div className="shrink-0 border-b border-zinc-800/50 px-4 py-3 sm:px-5">
+        <VideoTitleInput value={title} onChange={onTitleChange} />
+      </div>
 
       <CodeEditor
         value={code}

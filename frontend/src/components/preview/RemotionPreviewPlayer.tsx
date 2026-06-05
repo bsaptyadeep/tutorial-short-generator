@@ -1,12 +1,12 @@
 "use client";
 
 import { Player } from "@remotion/player";
-import { useMemo } from "react";
-import type { AudioTrack, Scene, VideoCompositionProps } from "@tutorial-generator/shared";
+import { useMemo, type ReactNode } from "react";
+import type { AudioTrack, Scene } from "@tutorial-generator/shared";
 import type { EditorLanguageId, EditorThemeId } from "@/lib/editor/constants";
 import { CodeShortVideo } from "@/remotion/compositions/CodeShortVideo";
 import { buildCompositionInput } from "@/remotion/lib/build-composition-input";
-import type { ReactNode } from "react";
+import { PhoneMockup } from "@/components/preview/PhoneMockup";
 import { cn } from "@/lib/cn";
 
 type RemotionPreviewPlayerProps = {
@@ -20,9 +20,27 @@ type RemotionPreviewPlayerProps = {
   error?: string | null;
   onRetry?: () => void;
   hasGenerated?: boolean;
-  downloadAction?: ReactNode;
   className?: string;
 };
+
+function PreviewPlaceholder({
+  children,
+  aspectWidth,
+  aspectHeight,
+}: {
+  children: ReactNode;
+  aspectWidth: number;
+  aspectHeight: number;
+}) {
+  return (
+    <div
+      className="flex aspect-[9/16] w-full flex-col items-center justify-center bg-zinc-950 px-5 text-center"
+      style={{ aspectRatio: `${aspectWidth} / ${aspectHeight}` }}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function RemotionPreviewPlayer({
   code,
@@ -35,7 +53,6 @@ export function RemotionPreviewPlayer({
   error = null,
   onRetry,
   hasGenerated = false,
-  downloadAction,
   className,
 }: RemotionPreviewPlayerProps) {
   const preview = useMemo(
@@ -53,54 +70,26 @@ export function RemotionPreviewPlayer({
 
   const hasScenes = scenes.length > 0 && !isLoading;
   const hasAudio = audioTracks.length > 0;
+  const durationSec = Math.ceil(preview.durationInFrames / preview.fps);
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 sm:p-5",
-        className,
-      )}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-semibold text-white">Video preview</h2>
-          <p className="mt-0.5 text-xs text-zinc-500">
-            {hasGenerated
-              ? "Remotion player · synced with storyboard"
-              : "Generate to load the preview"}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {hasGenerated && downloadAction ? downloadAction : null}
-          <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-xs font-medium text-zinc-400">
-            9:16 · MP4
-          </span>
-        </div>
-      </div>
-
-      <div className="relative mx-auto w-full max-w-[280px] overflow-hidden rounded-xl border border-zinc-700/60 bg-black shadow-2xl shadow-black/50 sm:max-w-none">
+    <div className={cn("flex flex-col items-center", className)}>
+      <PhoneMockup>
         {isLoading ? (
-          <div
-            className="flex aspect-[9/16] flex-col items-center justify-center gap-3 bg-zinc-950 px-6"
-            style={{ aspectRatio: `${preview.width} / ${preview.height}` }}
-            role="status"
-            aria-live="polite"
-          >
+          <PreviewPlaceholder aspectWidth={preview.width} aspectHeight={preview.height}>
             <span
-              className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-600 border-t-violet-400"
+              className="h-7 w-7 animate-spin rounded-full border-2 border-zinc-700 border-t-violet-400"
               aria-hidden
             />
-            <p className="text-center text-sm text-zinc-400">
-              Building preview &amp; voiceover…
+            <p className="mt-3 text-xs text-zinc-500" role="status" aria-live="polite">
+              Building preview…
             </p>
-          </div>
+          </PreviewPlaceholder>
         ) : hasScenes ? (
           <Player
             key={`${scenes.map((s) => s.id).join("-")}-${audioTracks.map((t) => t.id).join("-")}`}
             component={CodeShortVideo}
-            inputProps={
-              preview.props as unknown as Record<string, unknown>
-            }
+            inputProps={preview.props as unknown as Record<string, unknown>}
             durationInFrames={Math.max(1, preview.durationInFrames)}
             fps={preview.fps}
             compositionWidth={preview.width}
@@ -115,54 +104,58 @@ export function RemotionPreviewPlayer({
             acknowledgeRemotionLicense
           />
         ) : (
-          <div
-            className="flex aspect-[9/16] flex-col items-center justify-center gap-2 px-6 text-center"
-            style={{ aspectRatio: `${preview.width} / ${preview.height}` }}
-          >
-            <p className="text-sm text-zinc-500">
-              {error
-                ? "Preview unavailable"
-                : "Generate video to preview your Short"}
+          <PreviewPlaceholder aspectWidth={preview.width} aspectHeight={preview.height}>
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 ring-1 ring-zinc-800">
+              <svg
+                className="h-5 w-5 text-zinc-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+                />
+              </svg>
+            </div>
+            <p className="text-xs text-zinc-500">
+              {error ? "Preview unavailable" : "Generate to see your Short"}
             </p>
             {error && onRetry ? (
               <button
                 type="button"
                 onClick={onRetry}
-                className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-900"
+                className="mt-3 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-700"
               >
                 Retry
               </button>
             ) : null}
-          </div>
+          </PreviewPlaceholder>
+        )}
+      </PhoneMockup>
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs font-medium text-zinc-400 ring-1 ring-zinc-700/50">
+          9:16
+        </span>
+        {hasGenerated && !isLoading ? (
+          <>
+            <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs font-medium tabular-nums text-zinc-300 ring-1 ring-zinc-700/50">
+              {scenes.length} scenes
+            </span>
+            <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs font-medium tabular-nums text-zinc-300 ring-1 ring-zinc-700/50">
+              {durationSec}s
+            </span>
+          </>
+        ) : (
+          <span className="text-xs text-zinc-600">
+            {isLoading ? "Syncing storyboard…" : "1080 × 1920"}
+          </span>
         )}
       </div>
-
-      <dl className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg border border-zinc-800/60 bg-zinc-950/50 px-2 py-2">
-          <dt className="text-[10px] uppercase tracking-wide text-zinc-600">
-            Scenes
-          </dt>
-          <dd className="text-sm font-medium tabular-nums text-zinc-200">
-            {isLoading ? "…" : scenes.length}
-          </dd>
-        </div>
-        <div className="rounded-lg border border-zinc-800/60 bg-zinc-950/50 px-2 py-2">
-          <dt className="text-[10px] uppercase tracking-wide text-zinc-600">
-            Duration
-          </dt>
-          <dd className="text-sm font-medium tabular-nums text-zinc-200">
-            {isLoading ? "…" : `${Math.ceil(preview.durationInFrames / preview.fps)}s`}
-          </dd>
-        </div>
-        <div className="rounded-lg border border-zinc-800/60 bg-zinc-950/50 px-2 py-2">
-          <dt className="text-[10px] uppercase tracking-wide text-zinc-600">
-            FPS
-          </dt>
-          <dd className="text-sm font-medium tabular-nums text-zinc-200">
-            {preview.fps}
-          </dd>
-        </div>
-      </dl>
     </div>
   );
 }

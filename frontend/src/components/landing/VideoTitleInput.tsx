@@ -26,7 +26,7 @@ export function VideoTitleInput({
         maxLength={120}
         className="w-full rounded-lg border border-zinc-700/80 bg-zinc-900/90 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors hover:border-zinc-600 focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20"
       />
-      <p className="text-right text-xs text-zinc-600">{value.length}/120</p>
+      <p className="sr-only">{value.length} of 120 characters</p>
     </div>
   );
 }

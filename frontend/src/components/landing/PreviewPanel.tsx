@@ -1,10 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
 import type { AudioTrack, Scene } from "@tutorial-generator/shared";
 import type { EditorLanguageId, EditorThemeId } from "@/lib/editor/constants";
 import { RemotionPreviewPlayer } from "@/components/preview/RemotionPreviewPlayer";
-import { StoryboardPreview } from "@/components/landing/StoryboardPreview";
+import { StoryboardPanel } from "@/components/storyboard/StoryboardPanel";
 import { cn } from "@/lib/cn";
 
 type PreviewPanelProps = {
@@ -18,7 +17,6 @@ type PreviewPanelProps = {
   error?: string | null;
   onRetry?: () => void;
   hasGenerated?: boolean;
-  downloadAction?: ReactNode;
   className?: string;
 };
 
@@ -33,35 +31,40 @@ export function PreviewPanel({
   error,
   onRetry,
   hasGenerated,
-  downloadAction,
   className,
 }: PreviewPanelProps) {
   return (
-    <div
-      className={cn("flex min-h-0 flex-col gap-5 lg:max-h-[calc(100vh-8rem)]", className)}
-      aria-label="Preview"
+    <section
+      className={cn(
+        "flex min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-800/60 bg-zinc-900/30 lg:sticky lg:top-6 lg:max-h-[calc(100vh-7rem)]",
+        className,
+      )}
+      aria-label="Preview and storyboard"
     >
-      <RemotionPreviewPlayer
-        code={code}
-        language={language}
-        theme={theme}
-        title={title}
+      <div className="shrink-0 border-b border-zinc-800/50 bg-gradient-to-b from-zinc-900/80 to-zinc-950/40 px-5 py-8">
+        <RemotionPreviewPlayer
+          code={code}
+          language={language}
+          theme={theme}
+          title={title}
+          scenes={scenes}
+          audioTracks={audioTracks}
+          isLoading={isLoading}
+          error={error}
+          onRetry={onRetry}
+          hasGenerated={hasGenerated}
+        />
+      </div>
+
+      <StoryboardPanel
         scenes={scenes}
-        audioTracks={audioTracks}
         isLoading={isLoading}
         error={error}
         onRetry={onRetry}
         hasGenerated={hasGenerated}
-        downloadAction={downloadAction}
+        variant="embedded"
+        className="min-h-[220px] flex-1 border-0 bg-transparent shadow-none"
       />
-      <StoryboardPreview
-        scenes={scenes}
-        isLoading={isLoading}
-        error={error}
-        onRetry={onRetry}
-        hasGenerated={hasGenerated}
-        className="min-h-[280px] flex-1 lg:min-h-0"
-      />
-    </div>
+    </section>
   );
 }

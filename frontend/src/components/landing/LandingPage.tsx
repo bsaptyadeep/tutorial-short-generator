@@ -88,28 +88,23 @@ export function LandingPage() {
   return (
     <div className="flex min-h-full flex-col bg-zinc-950 text-zinc-100">
       <div
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(120,119,198,0.15),transparent)]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_60%_40%_at_100%_100%,rgba(217,70,239,0.08),transparent)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(139,92,246,0.12),transparent)]"
         aria-hidden
       />
 
       <LandingHeader />
 
-      <main className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="mb-6 max-w-2xl">
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+      <main className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+        <div className="mb-5 lg:mb-6">
+          <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
             Turn code into YouTube Shorts
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Paste your snippet, pick a language, and generate an explanation
-            video formatted for Shorts — no account required.
+          <p className="mt-1 max-w-lg text-sm text-zinc-500">
+            Paste a snippet, generate a storyboard, preview on device, export MP4.
           </p>
         </div>
 
-        <div className="grid flex-1 gap-6 lg:grid-cols-2 lg:gap-8 lg:items-stretch">
+        <div className="grid flex-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-6 lg:items-start">
           <EditorPanel
             code={code}
             language={language}
@@ -119,7 +114,7 @@ export function LandingPage() {
             onLanguageChange={handleLanguageChange}
             onThemeChange={setTheme}
             onTitleChange={setTitle}
-            className="min-h-[520px] lg:min-h-0"
+            className="min-h-[480px] lg:min-h-[calc(100vh-12rem)]"
           />
           <PreviewPanel
             code={code}
@@ -132,10 +127,6 @@ export function LandingPage() {
             error={error}
             onRetry={handleRetry}
             hasGenerated={hasGenerated}
-            downloadAction={
-              <DownloadVideoButton {...downloadButtonProps} variant="compact" />
-            }
-            className="min-h-0"
           />
         </div>
       </main>

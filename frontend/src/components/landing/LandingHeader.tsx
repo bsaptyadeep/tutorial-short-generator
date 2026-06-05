@@ -1,14 +1,14 @@
 export function LandingHeader() {
   return (
-    <header className="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
+    <header className="border-b border-zinc-800/50 bg-zinc-950/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-2.5">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-500/20"
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600"
             aria-hidden
           >
             <svg
-              className="h-5 w-5 text-white"
+              className="h-4 w-4 text-white"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -26,14 +26,9 @@ export function LandingHeader() {
               />
             </svg>
           </div>
-          <div>
-            <p className="text-sm font-semibold text-white">Shorts Studio</p>
-            <p className="text-xs text-zinc-500">Code → YouTube Short</p>
-          </div>
+          <span className="text-sm font-semibold text-white">Shorts Studio</span>
         </div>
-        <span className="hidden rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-1 text-xs text-zinc-400 sm:inline-block">
-          MVP · No sign-up required
-        </span>
+        <span className="hidden text-xs text-zinc-600 sm:inline">No sign-up</span>
       </div>
     </header>
   );
